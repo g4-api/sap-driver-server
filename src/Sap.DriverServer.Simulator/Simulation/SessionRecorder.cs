@@ -64,6 +64,18 @@ namespace Sap.DriverServer.Simulator.Simulation
         #endregion
 
         #region *** Constructors ***
+        // Listens to every button click of the process ahead of the button's own handler. A class handler runs
+        // before the handlers a screen attaches, so a click is reported while its control is still on the screen,
+        // also when the click itself replaces the screen.
+        static SessionRecorder()
+        {
+            EventManager.RegisterClassHandler(
+                classType: typeof(ButtonBase),
+                routedEvent: ButtonBase.ClickEvent,
+                handler: new RoutedEventHandler(OnButtonClick),
+                handledEventsToo: true);
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="SessionRecorder"/> class.
         /// </summary>
@@ -107,10 +119,10 @@ namespace Sap.DriverServer.Simulator.Simulation
         /// <param name="window">The window, such as the main window or a popup.</param>
         public void Attach(FrameWindow window)
         {
-            // Listen to bubbling events, including ones a control already handled, so every click and edit is seen.
+            // Listen to bubbling edits, including ones a control already handled, so every edit is seen. Clicks are
+            // heard through the class handler, which runs before a screen acts on them.
             ArgumentNullException.ThrowIfNull(argument: window);
 
-            window.AddHandler(ButtonBase.ClickEvent, new RoutedEventHandler(OnClick), handledEventsToo: true);
             window.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler(OnTextChanged), handledEventsToo: true);
             window.AddHandler(PasswordBox.PasswordChangedEvent, new RoutedEventHandler(OnTextChanged), handledEventsToo: true);
         }
@@ -165,12 +177,31 @@ namespace Sap.DriverServer.Simulator.Simulation
             return [kind, name, .. arguments];
         }
 
+        // Routes a button click to the recorder of the session whose window shows the button. Buttons outside a
+        // simulator window, such as the ones of a message box, belong to no session and are ignored.
+        private static void OnButtonClick(object sender, RoutedEventArgs e)
+        {
+            // Hear each click once, at the button that raised it, not again at an enclosing button-like control.
+            var isSource = ReferenceEquals(sender, e.OriginalSource);
+            if (isSource && sender is DependencyObject button && Window.GetWindow(button) is FrameWindow frame)
+            {
+                frame.Session.Recorder.OnClick(button);
+            }
+        }
+
         // Reports a click: buttons press, radio buttons select, and check boxes report their new state.
-        private void OnClick(object sender, RoutedEventArgs e)
+        private void OnClick(DependencyObject source)
         {
             // Ignore clicks while not recording and clicks outside scripting controls.
-            var element = IsRecording ? ScriptingTree.FindElement(e.OriginalSource as DependencyObject) : null;
+            var element = IsRecording ? ScriptingTree.FindElement(source) : null;
             if (element is null)
+            {
+                return;
+            }
+
+            // A toolbar button sends a virtual key, and the key is what gets reported, with the changed fields
+            // ahead of it. Reporting the press as well would record one user action twice.
+            if (source is FrameworkElement { Tag: not null } && element is ButtonBase && TestToolbarButton(element))
             {
                 return;
             }
@@ -237,14 +268,23 @@ namespace Sap.DriverServer.Simulator.Simulation
             }
         }
 
-        // Reports the text of every field changed since the last submit, then forgets them.
+        // Tests whether a button belongs to a window's toolbar, by its scripting identifier.
+        private static bool TestToolbarButton(FrameworkElement element)
+        {
+            return GuiComponentFactory.NewComponent(element).Id.Contains("/tbar[", StringComparison.Ordinal);
+        }
+
+        // Reports the text of every field changed since the last submit, then forgets them. A field of a screen
+        // that was left in the meantime is skipped: it is in no simulator window any more, so it has no scripting
+        // object, and a screen that clears its fields while it closes must not report them.
         private void ReportChangedFields()
         {
             // Read each field through its scripting object, so the reported text matches what scripting reads.
             var fields = _changedFields.ToList();
             _changedFields.Clear();
 
-            foreach (var component in fields.Where(i => i.IsLoaded).Select(GuiComponentFactory.NewComponent))
+            var shown = fields.Where(i => i.IsLoaded && Window.GetWindow(i) is FrameWindow);
+            foreach (var component in shown.Select(GuiComponentFactory.NewComponent))
             {
                 RaiseChange(component, NewCommand("SP", "text", component.Text));
             }
