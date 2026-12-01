@@ -225,6 +225,7 @@ name, and arguments.
 | User or script action | Reported command |
 | --- | --- |
 | Button press | `M press` on the button |
+| Toolbar button press, such as Enter or Back | `M sendVKey` with the button's key, on the window |
 | Radio button selection | `M select` on the radio button |
 | Check box click | `SP selected` with the new state |
 | Field text change | `SP text` with the field's scripting text, reported before the submitting action |
@@ -232,7 +233,10 @@ name, and arguments.
 
 1. Field text is reported when the screen is submitted, not per keystroke, and password fields report empty text.
 2. Tab selections, shell actions, and menu selections are not reported.
-3. The dispatch identifier (`1`), the event interface identifier, and the command codes are the simulator's model of
+3. A click is reported before the button acts, so a button that replaces the screen is still reported. A toolbar
+   button sends a virtual key, and only the key is reported, so one user action is one command.
+4. A field of a screen that was left is not reported with a later submit.
+5. The dispatch identifier (`1`), the event interface identifier, and the command codes are the simulator's model of
    SAP GUI's event; they have not been compared with a real SAP GUI.
 
 ## Walk through the driver and the inspector
@@ -246,7 +250,7 @@ name, and arguments.
 
 2. Open `http://localhost:5556/status`; `sap.available` is `true` with one connection.
 3. Create a session with `{"sap:options": {"systemName": "SIM"}}` and log on through the element endpoints, as in
-   [Connect from G4 or Selenium](../README.md#connect-from-g4-or-selenium).
+   Connect from G4 or Selenium.
 4. Start the inspector. It attaches to the simulator on its own; hover over a simulator control to frame it.
 5. In the inspector, use **Create session** with the same options to inspect through the driver and its screen canvas.
 
@@ -271,7 +275,7 @@ they report Inconclusive instead of attaching to it.
 
 A shell variable wins over `.env`, and `.env` wins over the `Environment` section of `appsettings.json`. For example,
 `$env:G4_SAP_SIMULATOR = "false"` skips the tests for one shell even when `.env` enables them. See
-[Environment settings](../README.md#environment-settings) for every key.
+Environment settings for every key.
 
 The tests cover status, logon, OK-code navigation, form interactions, output-only fields, the popup window,
 element-at on a button and a grid cell, page source and XPath, both disabled-scripting scenarios, ambiguous and
