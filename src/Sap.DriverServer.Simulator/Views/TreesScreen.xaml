@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:sim="clr-namespace:Sap.DriverServer.Simulator.Simulation"
              xmlns:views="clr-namespace:Sap.DriverServer.Simulator.Views">
-    <!-- The three SAP tree types side by side, each in its own custom control container. -->
+    <!-- The three SAP tree types side by side, each in its own custom control container. The simple tree is low on
+         purpose: with every folder open it has to scroll. -->
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220" />
@@ -13,7 +14,7 @@
 
         <DockPanel Grid.Column="0" Margin="0,0,8,0">
             <TextBlock Margin="0,0,0,4" DockPanel.Dock="Top" FontWeight="SemiBold" Text="Simple tree (type 0)" />
-            <Border BorderBrush="#B8C2CC" BorderThickness="1" sim:ScriptingTree.Id="cntlTREE_SIMPLE">
+            <Border Height="152" VerticalAlignment="Top" BorderBrush="#B8C2CC" BorderThickness="1" sim:ScriptingTree.Id="cntlTREE_SIMPLE">
                 <Border sim:ScriptingTree.Id="shellcont">
                     <views:TreeHost x:Name="SimpleTreeView" BorderThickness="0" MouseDoubleClick="OnTreeDoubleClick" sim:ScriptingTree.Id="shell" />
                 </Border>
