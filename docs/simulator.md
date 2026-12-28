@@ -166,6 +166,9 @@ the simulator makes a choice that real SAP GUI may not share.
 5. `selectedRows` accepts ranges such as `2-4,7`.
 6. The flight number column is a hotspot: `clickCurrentCell` raises `&IC1`. A double click opens a detail popup.
 7. Export and copy only report what they would do; they write no files and leave the clipboard unchanged.
+8. `getCellLeft`, `getCellTop`, `getCellWidth`, and `getCellHeight` report a cell's rectangle in pixels, relative to
+   the grid. A cell that is scrolled away has no size; reading it never scrolls. `getDisplayedColumnTitle` returns the
+   column's title.
 
 ### ZSIM_TREES
 
@@ -175,6 +178,11 @@ the simulator makes a choice that real SAP GUI may not share.
 4. List and column trees hold their texts in items: `getItemText(key, "PRICE")` in the column tree, and the item
    names `1` to `3` in the list tree.
 5. `doubleClickItem` reports the item and sets `selectedItemNode`.
+6. `getNodeLeft`, `getNodeTop`, `getNodeWidth`, and `getNodeHeight` report the rectangle of a node's text in pixels,
+   relative to the tree; `getItemLeft` and its siblings do the same for an item. A node inside a closed folder, or
+   scrolled away, has no size.
+7. `topNode` is the node at the upper edge; setting it scrolls the tree. The simple tree is low, so it scrolls when
+   every folder is open. `isFolderExpanded` tells whether a folder is open.
 
 ### ZSIM_SHELLS
 

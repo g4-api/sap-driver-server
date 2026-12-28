@@ -33,6 +33,9 @@ namespace Sap.DriverServer.Simulator.Scripting
     /// <c>Cell(row,COLUMN)</c>, and <c>Visualize</c> frames the cell given in that form. The format is the simulator's
     /// model; it has not been compared with a real SAP GUI.
     /// </para>
+    /// <para>
+    /// <c>getCellLeft</c> and its siblings never scroll: a cell that is not visible has no size.
+    /// </para>
     /// </remarks>
     [ComVisible(true)]
     public sealed partial class GuiGridView : GuiShell
@@ -166,6 +169,39 @@ namespace Sap.DriverServer.Simulator.Scripting
         }
 
         /// <summary>
+        /// Gets the height of a cell in pixels.
+        /// </summary>
+        /// <param name="row">The zero-based row.</param>
+        /// <param name="column">The column name.</param>
+        /// <returns>The height; zero when the cell is not visible.</returns>
+        public int GetCellHeight(int row, string column)
+        {
+            return GetCellBounds(row, column).Height;
+        }
+
+        /// <summary>
+        /// Gets the left edge of a cell in pixels, relative to the grid.
+        /// </summary>
+        /// <param name="row">The zero-based row.</param>
+        /// <param name="column">The column name.</param>
+        /// <returns>The left edge; zero when the cell is not visible.</returns>
+        public int GetCellLeft(int row, string column)
+        {
+            return GetCellBounds(row, column).Left;
+        }
+
+        /// <summary>
+        /// Gets the top edge of a cell in pixels, relative to the grid.
+        /// </summary>
+        /// <param name="row">The zero-based row.</param>
+        /// <param name="column">The column name.</param>
+        /// <returns>The top edge; zero when the cell is not visible.</returns>
+        public int GetCellTop(int row, string column)
+        {
+            return GetCellBounds(row, column).Top;
+        }
+
+        /// <summary>
         /// Gets a cell value.
         /// </summary>
         /// <param name="row">The zero-based row.</param>
@@ -189,6 +225,27 @@ namespace Sap.DriverServer.Simulator.Scripting
                 .GetValue(item);
 
             return Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+        }
+
+        /// <summary>
+        /// Gets the width of a cell in pixels.
+        /// </summary>
+        /// <param name="row">The zero-based row.</param>
+        /// <param name="column">The column name.</param>
+        /// <returns>The width; zero when the cell is not visible.</returns>
+        public int GetCellWidth(int row, string column)
+        {
+            return GetCellBounds(row, column).Width;
+        }
+
+        /// <summary>
+        /// Gets the title a column shows.
+        /// </summary>
+        /// <param name="column">The column name.</param>
+        /// <returns>The title.</returns>
+        public string GetDisplayedColumnTitle(string column)
+        {
+            return GetColumn(column).Header as string ?? string.Empty;
         }
 
         /// <summary>
@@ -337,15 +394,33 @@ namespace Sap.DriverServer.Simulator.Scripting
             return string.Create(CultureInfo.InvariantCulture, $"Cell({row},{column})");
         }
 
+        // Gets the rectangle of a cell relative to the grid, without scrolling.
+        private (int Left, int Top, int Width, int Height) GetCellBounds(int row, string column)
+        {
+            // Reject cells that do not exist; a cell that is only scrolled away is not an error.
+            _ = GetItem(row);
+            var gridColumn = GetColumn(column);
+            Grid.UpdateLayout();
+
+            return GetPartBounds(GetRealizedCell(row, gridColumn));
+        }
+
         // Gets the displayed cell element, scrolling the cell into view first so it is realized.
         private DataGridCell GetCellElement(int row, string column)
         {
-            // Scroll and lay out, so the row container exists, then find the cell around the column's content.
+            // Scroll and lay out, so the row container exists.
             var item = GetItem(row);
             var gridColumn = GetColumn(column);
             Grid.ScrollIntoView(item, gridColumn);
             Grid.UpdateLayout();
 
+            return GetRealizedCell(row, gridColumn);
+        }
+
+        // Gets the cell element of a row that has a container; null for a row that is scrolled far away.
+        private DataGridCell GetRealizedCell(int row, DataGridColumn gridColumn)
+        {
+            // Find the cell around the column's content, because the grid does not hand out its cells directly.
             var container = (DataGridRow)Grid.ItemContainerGenerator.ContainerFromIndex(row);
             DependencyObject current = container is null ? null : gridColumn.GetCellContent(container);
             while (current is not null and not DataGridCell)
