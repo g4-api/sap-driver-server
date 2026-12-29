@@ -132,6 +132,7 @@ namespace Sap.DriverServer.Inspector.Services
                 // A session that closed has no matches.
                 var session = application.FindById(sessionId);
 
+                // The selected engine decides how much of the search runs on this thread.
                 return session is null
                     ? () => []
                     : ElementLocator.NewSearch(new ElementSearchModel
@@ -146,6 +147,7 @@ namespace Sap.DriverServer.Inspector.Services
             // Finish outside the scripting thread, so a slow locator does not block live inspection.
             var matches = search();
 
+            // Return to the scripting thread, because the geometry comes from live objects.
             return _host.Invoke(application =>
             {
                 // Resolve each match for its geometry and summary, bounded for the overlay pool.

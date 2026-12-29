@@ -113,6 +113,7 @@ namespace Sap.DriverServer.Inspector.Services
                 // After a closing quote only spaces may follow, and they do not belong to the argument.
                 if (isQuoted)
                 {
+                    // Reject other text, because its owner is ambiguous.
                     if (!char.IsWhiteSpace(character))
                     {
                         throw new FormatException("Text cannot follow a closing quote; separate arguments with commas.");

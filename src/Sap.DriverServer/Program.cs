@@ -159,5 +159,6 @@ static string GetXpathEngine(IConfiguration configuration)
         throw new ArgumentException(message, nameof(configuration));
     }
 
+    // Every session without its own option starts on this engine.
     return engine;
 }
