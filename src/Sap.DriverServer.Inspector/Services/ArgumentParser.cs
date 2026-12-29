@@ -110,9 +110,15 @@ namespace Sap.DriverServer.Inspector.Services
                     continue;
                 }
 
-                if (isQuoted && !char.IsWhiteSpace(character))
+                // After a closing quote only spaces may follow, and they do not belong to the argument.
+                if (isQuoted)
                 {
-                    throw new FormatException("Text cannot follow a closing quote; separate arguments with commas.");
+                    if (!char.IsWhiteSpace(character))
+                    {
+                        throw new FormatException("Text cannot follow a closing quote; separate arguments with commas.");
+                    }
+
+                    continue;
                 }
 
                 current.Append(character);
