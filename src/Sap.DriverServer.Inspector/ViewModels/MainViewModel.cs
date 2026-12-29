@@ -401,7 +401,11 @@ namespace Sap.DriverServer.Inspector.ViewModels
         /// <summary>
         /// Gets the XPath engines offered by the locator tester.
         /// </summary>
-        public IList<string> LocatorEngines { get; } = [XpathEngines.Legacy, XpathEngines.Xpath3];
+        public IList<string> LocatorEngines { get; } =
+        [
+            XpathEngines.Legacy,
+            XpathEngines.Xpath3
+        ];
 
         /// <summary>
         /// Gets the strategies offered by the locator tester.

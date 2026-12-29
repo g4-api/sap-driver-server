@@ -402,7 +402,12 @@ namespace Sap.DriverServer.Inspector.ViewModels
         /// <summary>
         /// Gets the names offered for <see cref="XpathEngine"/>.
         /// </summary>
-        public IList<string> XpathEngineNames { get; } = [string.Empty, XpathEngines.Legacy, XpathEngines.Xpath3];
+        public IList<string> XpathEngineNames { get; } =
+        [
+            string.Empty,
+            XpathEngines.Legacy,
+            XpathEngines.Xpath3
+        ];
         #endregion
 
         #region *** Methods      ***

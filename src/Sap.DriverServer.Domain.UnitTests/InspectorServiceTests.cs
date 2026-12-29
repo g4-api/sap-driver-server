@@ -211,7 +211,11 @@ namespace Sap.DriverServer.Domain.UnitTests
             var matches = service.FindByLocator(SessionId, new LocationStrategyModel { Using = LocationStrategyModel.TagName, Value = "GuiButton" });
             var xpath3Matches = service.FindByLocator(
                 SessionId,
-                new LocationStrategyModel { Using = LocationStrategyModel.Xpath, Value = "//GuiButton[matches(@id, '.')]" },
+                new LocationStrategyModel
+                {
+                    Using = LocationStrategyModel.Xpath,
+                    Value = "//GuiButton[matches(@id, '.')]"
+                },
                 XpathEngines.Xpath3
             );
 

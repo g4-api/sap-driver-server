@@ -37,7 +37,12 @@ namespace Sap.DriverServer.Domain.UnitTests
             var arguments = ArgumentParser.ConvertToArguments(text);
 
             // Assert: only the text between the quotes is kept.
-            Assert.AreSequenceEqual(new object[] { expected, 1 }, arguments);
+            var expectedArguments = new object[]
+            {
+                expected,
+                1
+            };
+            Assert.AreSequenceEqual(expectedArguments, arguments);
         }
 
         [TestMethod(DisplayName = "Verify that empty input yields no arguments and malformed quotes are rejected.")]
