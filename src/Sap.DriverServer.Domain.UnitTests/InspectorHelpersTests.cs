@@ -24,6 +24,22 @@ namespace Sap.DriverServer.Domain.UnitTests
             Assert.AreSequenceEqual(new object[] { "&MB_EXPORT", "a, b", 42, -7, 1.5, true, false, "plain text" }, arguments);
         }
 
+        [TestMethod(DisplayName = "Verify that spaces around a quoted argument are not part of its value.")]
+        #region *** Data Set ***
+        [DataRow("\"a\" , 1", "a")]
+        [DataRow("  \"a\"  , 1", "a")]
+        [DataRow("' a ' , 1", " a ")]
+        [DataRow("\"\" , 1", "")]
+        #endregion
+        public void ConvertToArgumentsQuotedSpacesTest(string text, string expected)
+        {
+            // Act: parse a quoted argument that has spaces outside its quotes.
+            var arguments = ArgumentParser.ConvertToArguments(text);
+
+            // Assert: only the text between the quotes is kept.
+            Assert.AreSequenceEqual(new object[] { expected, 1 }, arguments);
+        }
+
         [TestMethod(DisplayName = "Verify that empty input yields no arguments and malformed quotes are rejected.")]
         #region *** Data Set ***
         [DataRow("\"unterminated")]
