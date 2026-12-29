@@ -19,7 +19,18 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="G4.Xpath.Sap" Version="2026.12.29.14" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<InternalsVisibleTo Include="Sap.DriverServer.Domain.UnitTests" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The Xpath3 engine ships SaxonCS-HE, whose license asks for its text and source location in every copy. -->
+		<None Update="licenses\**">
+			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
+		</None>
 	</ItemGroup>
 
 	<ItemGroup>

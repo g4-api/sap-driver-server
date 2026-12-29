@@ -28,6 +28,12 @@
         /// A timed-out operation keeps running on that thread; its result is discarded when it completes.
         /// </remarks>
         public int ComCallTimeoutMilliseconds { get; set; } = 60000;
+
+        /// <summary>
+        /// Gets or sets the XPath engine of every session that sends no <c>xpathEngine</c> option: one of the
+        /// <see cref="XpathEngines"/> names.
+        /// </summary>
+        public string XpathEngine { get; set; } = XpathEngines.Legacy;
         #endregion
     }
 }

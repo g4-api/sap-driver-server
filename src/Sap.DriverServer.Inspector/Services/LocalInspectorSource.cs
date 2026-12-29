@@ -79,6 +79,7 @@ namespace Sap.DriverServer.Inspector.Services
         {
             CanFollowFocus = true,
             CanInvokeMember = true,
+            CanSelectEngine = true,
             CanVisualize = true,
             HasDesktopOverlay = true,
             HasScreenCanvas = false
@@ -93,9 +94,13 @@ namespace Sap.DriverServer.Inspector.Services
         }
 
         /// <inheritdoc />
-        public Task<IList<HitResult>> FindByLocatorAsync(string sessionId, LocationStrategyModel locator)
+        public Task<IList<HitResult>> FindByLocatorAsync(
+            string sessionId,
+            LocationStrategyModel locator,
+            string engine
+        )
         {
-            return Task.Run(() => _service.FindByLocator(sessionId, locator));
+            return Task.Run(() => _service.FindByLocator(sessionId, locator, engine));
         }
 
         /// <inheritdoc />

@@ -48,6 +48,13 @@ namespace Sap.DriverServer.Models
         /// Null or empty means "use the session's active window" for window, screenshot, and virtual key operations.
         /// </remarks>
         public string WindowName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the engine that resolves the XPath locators of this session: one of the
+        /// <see cref="XpathEngines"/> names, chosen when the session was created.
+        /// </summary>
+        [JsonIgnore]
+        public string XpathEngine { get; set; } = XpathEngines.Legacy;
         #endregion
     }
 

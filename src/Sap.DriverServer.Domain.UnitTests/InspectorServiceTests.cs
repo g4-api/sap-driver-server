@@ -209,6 +209,11 @@ namespace Sap.DriverServer.Domain.UnitTests
             var isGoneFramed = service.SetVisualized($"{UserAreaId}/nothing", string.Empty, isOn: true);
             var focusId = service.GetFocusedId(SessionId);
             var matches = service.FindByLocator(SessionId, new LocationStrategyModel { Using = LocationStrategyModel.TagName, Value = "GuiButton" });
+            var xpath3Matches = service.FindByLocator(
+                SessionId,
+                new LocationStrategyModel { Using = LocationStrategyModel.Xpath, Value = "//GuiButton[matches(@id, '.')]" },
+                XpathEngines.Xpath3
+            );
 
             // Assert: the frame call carries the inner object, missing objects report false, and lookups resolve.
             Assert.IsTrue(isFramed);
@@ -216,7 +221,8 @@ namespace Sap.DriverServer.Domain.UnitTests
             Assert.IsFalse(isGoneFramed);
             Assert.AreEqual(fixture.User.Id, focusId);
             Assert.HasCount(1, matches);
-            Assert.AreEqual(fixture.Button.Id, matches[0].Id);
+            Assert.AreEqual(fixture.Button.Id, matches[0].Id);
+            Assert.AreEqual(fixture.Button.Id, xpath3Matches.Single().Id);
             Assert.ThrowsExactly<SapDriverException>(() => service.InvokeAction($"{UserAreaId}/nothing", ActionCatalog.Click, text: string.Empty));
         }
 

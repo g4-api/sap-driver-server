@@ -21,7 +21,7 @@ Routes are served under both `/` and `/wd/hub/`.
 
 | UIA route | SAP GUI Scripting equivalent | SAP driver behavior |
 | --- | --- | --- |
-| `POST /session/{s}/element(s)` | `findById`, a live-tree walk, or the object model document | `xpath`, `id`, `tag name`, simple `css selector`; simple XPath paths walk the live tree |
+| `POST /session/{s}/element(s)` | `findById`, a live-tree walk, or the object model document | `xpath`, `id`, `tag name`, simple `css selector`; simple XPath paths walk the live tree; see [XPath engines](locators.md) |
 | `POST /session/{s}/element/{e}/element(s)` | Same, scoped to the parent | Descendants of the parent only |
 | `POST /session/{s}/element/{e}/click` | `press`, `select`, `selected`, `setFocus` | Mapped per control type; see below |
 | `POST /session/{s}/element/{e}/value` | `text`, combo box `key` | Replaces the text |

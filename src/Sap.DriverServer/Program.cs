@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 
+using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Text.Json;
@@ -31,6 +32,11 @@ var builder = WebApplication.CreateBuilder(args);
 const int DefaultPort = 5556;
 var port = GetPort(args, DefaultPort);
 builder.WebHost.UseUrls($"http://+:{port}");
+#endregion
+
+#region *** XPath Engine  ***
+// Select the engine for every session that sends no "xpathEngine" option of its own.
+var xpathEngine = GetXpathEngine(builder.Configuration);
 #endregion
 
 #region *** Service       ***
@@ -68,6 +74,7 @@ builder
 #region *** Dependencies  ***
 // Bind the SapDriver settings section and expose the bound values directly.
 builder.Services.Configure<SapDriverSettings>(builder.Configuration.GetSection(SapDriverSettings.SectionName));
+builder.Services.PostConfigure<SapDriverSettings>(i => i.XpathEngine = xpathEngine);
 builder.Services.AddSingleton(provider => provider.GetRequiredService<IOptions<SapDriverSettings>>().Value);
 
 // Share one session dictionary across all repositories.
@@ -112,6 +119,9 @@ app.UseMiddleware<ErrorHandlingMiddleware>();
 app.MapControllers();
 #endregion
 
+// Record the selected engine, because it changes how locators behave.
+app.Logger.LogInformation("Default XPath engine: {XpathEngine}", xpathEngine);
+
 // Run the application until shutdown.
 await app.RunAsync();
 
@@ -128,4 +138,26 @@ static int GetPort(string[] arguments, int defaultPort)
     }
 
     return defaultPort;
+}
+
+// Reads the default XPath engine: the --xpath-engine argument first, then the setting, then the original engine.
+static string GetXpathEngine(IConfiguration configuration)
+{
+    // The configuration already holds the command line, so one lookup covers "--xpath-engine X" and "--xpath-engine=X".
+    var argument = configuration["xpath-engine"];
+    var name = string.IsNullOrWhiteSpace(argument)
+        ? configuration[$"{SapDriverSettings.SectionName}:{nameof(SapDriverSettings.XpathEngine)}"]
+        : argument;
+    var engine = string.IsNullOrWhiteSpace(name)
+        ? XpathEngines.Legacy
+        : XpathEngines.FindEngine(name.Trim());
+
+    // Stop the server on an unknown name, so a typing error never starts it on another engine.
+    if (engine is null)
+    {
+        var message = XpathEngines.NewUnsupportedMessage(name);
+        throw new ArgumentException(message, nameof(configuration));
+    }
+
+    return engine;
 }
