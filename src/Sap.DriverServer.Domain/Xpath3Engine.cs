@@ -3,8 +3,8 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 
-using G4.Sap.Xpath;
 using G4.Xpath.Core;
+using G4.Xpath.Sap;
 
 using Microsoft.AspNetCore.Http;
 
@@ -13,7 +13,7 @@ using Sap.DriverServer.Models;
 namespace Sap.DriverServer.Domain;
 
 /// <summary>
-/// Resolves XPath locators with the G4.Sap.Xpath engine and returns the matches in the driver's element model.
+/// Resolves XPath locators with the G4.Xpath.Sap engine and returns the matches in the driver's element model.
 /// </summary>
 /// <remarks>
 /// A search has two stages. The first one reads the SAP GUI tree and runs on the scripting thread. The second one

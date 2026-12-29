@@ -5,7 +5,7 @@ The driver has two XPath engines. Each session uses one of them for its `xpath`,
 | Engine | What it does | Status |
 | --- | --- | --- |
 | `Legacy` | Reads simple paths from the live SAP tree and evaluates every other expression as XPath 1.0. | Deprecated. It is the default in this release. |
-| `Xpath3` | Evaluates the complete locator as XPath 3.1 with the [G4.Sap.Xpath](https://github.com/g4-api/g4-xpath) library. | Planned as the default of a later release. |
+| `Xpath3` | Evaluates the complete locator as XPath 3.1 with the [G4.Xpath.Sap](https://github.com/g4-api/g4-xpath) library. | Planned as the default of a later release. |
 
 ## Select an engine
 
