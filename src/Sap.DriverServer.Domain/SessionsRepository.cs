@@ -402,6 +402,8 @@ namespace Sap.DriverServer.Domain
 
             // Accept the name in any letter case.
             var engine = XpathEngines.FindEngine(name: requestedEngine.Trim());
+
+            // Tell the client which names are valid instead of guessing one.
             if (engine is null)
             {
                 var message = XpathEngines.NewUnsupportedMessage(requestedEngine);
@@ -413,6 +415,7 @@ namespace Sap.DriverServer.Domain
                 );
             }
 
+            // The session keeps the registered spelling, so later comparisons are exact.
             return engine;
         }
 

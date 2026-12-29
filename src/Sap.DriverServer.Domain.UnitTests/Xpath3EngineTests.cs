@@ -240,13 +240,19 @@ public class Xpath3EngineTests
             "/session",
             NewSessionBody(option)
         );
+
+        // The next request addresses the session by its identifier.
         var id = session.GetProperty("value").GetProperty("sessionId").GetString();
 
         // Act: send the invalid locator.
         var (status, answer) = await SendRequestAsync(
             client,
             path: $"/session/{id}/element",
-            body: new { @using = "xpath", value = "//GuiButton[" }
+            body: new
+            {
+                @using = "xpath",
+                value = "//GuiButton["
+            }
         );
 
         // Assert: only Xpath3 answers with a miss and a cause.
@@ -298,6 +304,7 @@ public class Xpath3EngineTests
             Locator = locator
         });
 
+        // Run the second stage here, because the fake tree has no thread of its own.
         return [.. search().Select(i => i.SapId)];
     }
 
@@ -311,6 +318,7 @@ public class Xpath3EngineTests
         // Replace only the scripting host, so the settings follow the production path.
         var engine = new FakeSapGuiEngine(application);
 
+        // Configure the server as Program.cs does, with the fake host in place of SAP GUI.
         return new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             // Pass each value only when the test provides it.
@@ -319,11 +327,13 @@ public class Xpath3EngineTests
                 builder.UseSetting("xpath-engine", argument);
             }
 
+            // The setting has a lower priority than the argument.
             if (setting is not null)
             {
                 builder.UseSetting("SapDriver:XpathEngine", setting);
             }
 
+            // Replace the host last, after the production registrations.
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<ISapScriptingHost>();
@@ -344,6 +354,7 @@ public class Xpath3EngineTests
         AddControl("btnSAVE", "GuiButton", "Save");
         AddControl("btnBACK", "GuiButton", "Back");
 
+        // The search starts at the session or at one of these controls.
         return application;
 
         // Adds one control with its text to the user area.
@@ -357,11 +368,14 @@ public class Xpath3EngineTests
     private static object NewSessionBody(string engine)
     {
         var options = new Dictionary<string, object>();
+
+        // Leave the option out to test the server default.
         if (engine is not null)
         {
             options["xpathEngine"] = engine;
         }
 
+        // Place the options where a WebDriver client sends them.
         var alwaysMatch = new Dictionary<string, object>
         {
             [SapCapabilities.Options] = options
@@ -393,6 +407,7 @@ public class Xpath3EngineTests
         using var response = await client.PostAsync(path, content);
         var answer = await response.Content.ReadAsStringAsync();
 
+        // Return both parts, because an error answer has a body too.
         return (response.StatusCode, JsonDocument.Parse(answer).RootElement);
     }
 }

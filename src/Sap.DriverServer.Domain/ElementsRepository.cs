@@ -132,7 +132,11 @@ namespace Sap.DriverServer.Domain
             var search = _host.Invoke(application =>
             {
                 var sessionNode = SapGuiNavigator.GetSession(application, sessionModel, busyWait);
-                var context = parent is null ? sessionNode : application.FindById(parent.SapId);
+                var context = parent is null
+                    ? sessionNode
+                    : application.FindById(parent.SapId);
+
+                // Report a parent that left the screen after the client found it.
                 if (context is null)
                 {
                     throw NewStaleElementException(session);

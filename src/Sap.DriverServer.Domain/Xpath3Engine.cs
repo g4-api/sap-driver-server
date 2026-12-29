@@ -63,6 +63,7 @@ internal static class Xpath3Engine
         // Compile the locator and copy the tree while the SAP objects are still valid.
         var tree = InvokeStage(locator, () => resolver.ReadTree(query));
 
+        // Leave the evaluation to the caller, because it needs no SAP object and must not block the scripting thread.
         return () => InvokeStage(locator, () => ConvertToModels(tree.FindElements()));
     }
 
@@ -90,6 +91,8 @@ internal static class Xpath3Engine
             // Name the locator as the client sent it, in the format of a plain miss.
             var message = "Unable to locate element: " +
                 $"{{\"method\": \"{locator.Using}\", \"selector\":\"{locator.Value}\"}}. Reason: {e.Message}";
+
+            // Answer with 404 instead of 400, so a client falls back as it does for a plain miss.
             throw new SapDriverException(
                 WebDriverErrorCodes.NoSuchElement,
                 errorKind: null,

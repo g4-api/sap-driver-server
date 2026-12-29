@@ -96,6 +96,8 @@ namespace Sap.DriverServer.Domain
             var expression = search.Engine == XpathEngines.Xpath3
                 ? ConvertToXpath(search.Locator)
                 : null;
+
+            // Hand XPath-based locators to the Xpath3 engine, which finishes outside the scripting operation.
             if (expression is not null)
             {
                 return Xpath3Engine.NewSearch(search, expression);
@@ -188,6 +190,7 @@ namespace Sap.DriverServer.Domain
                 ? string.Empty
                 : $"[@{attribute}={ConvertToXpathLiteral(value)}]";
 
+            // Start below the document root, so the search context itself never matches.
             return $"/*//{type}{predicate}";
         }
 
@@ -196,8 +199,10 @@ namespace Sap.DriverServer.Domain
         private static string ConvertTagNameToXpath(string tagName)
         {
             // Only names that can be element names can match, so other values keep the literal comparison.
-            var isElementName = string.Equals(DocumentObjectModelFactory.ConvertToElementName(tagName), tagName, StringComparison.Ordinal);
+            var elementName = DocumentObjectModelFactory.ConvertToElementName(tagName);
+            var isElementName = string.Equals(elementName, tagName, StringComparison.Ordinal);
 
+            // Compare the literal text of any other value with the element names of the document.
             return isElementName
                 ? $"/*//{tagName}"
                 : $"/*//*[local-name()={ConvertToXpathLiteral(tagName)}]";
@@ -216,7 +221,11 @@ namespace Sap.DriverServer.Domain
         }
 
         // Evaluates a CSS selector: identifier selectors resolve through findById, the rest become XPath.
-        private static List<SapElementModel> FindByCssSelector(ISapGuiNode application, ISapGuiNode context, string selector)
+        private static List<SapElementModel> FindByCssSelector(
+            ISapGuiNode application,
+            ISapGuiNode context,
+            string selector
+        )
         {
             // Resolve every selector that is not an identifier as XPath.
             var expression = ConvertCssToXpath(selector);
@@ -243,9 +252,10 @@ namespace Sap.DriverServer.Domain
                 : "*";
             var value = CssEscapePattern.Replace(match.Groups["value"].Value, "$1");
 
-            return FindById(application, context, id: value)
-                .Where(i => type == "*" || string.Equals(i.Type, type, StringComparison.Ordinal))
-                .ToList();
+            // A match of another type is not a result, as in a browser.
+            var matches = FindById(application, context, id: value);
+
+            return [.. matches.Where(i => type == "*" || string.Equals(i.Type, type, StringComparison.Ordinal))];
         }
 
         // Resolves one identifier through findById: absolute identifiers from the application, relative ones from the context.

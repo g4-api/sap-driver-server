@@ -64,7 +64,11 @@ namespace Sap.DriverServer.Domain.UnitTests
             var locators = await source.GenerateLocatorsAsync($"{UserAreaId}/btnOK");
             var matches = await source.FindByLocatorAsync(
                 "/app/con[0]/ses[0]",
-                new LocationStrategyModel { Using = LocationStrategyModel.Xpath, Value = "//GuiButton" },
+                new LocationStrategyModel
+                {
+                    Using = LocationStrategyModel.Xpath,
+                    Value = "//GuiButton"
+                },
                 XpathEngines.Legacy
             );
 

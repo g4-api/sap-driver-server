@@ -60,9 +60,12 @@ public class SimulatorXpathEnginesTests
             text: "simulator-only"
         );
         await client.SendVirtualKeyAsync(legacy, new SapVirtualKeyModel { VirtualKey = 0 });
+
+        // Open the form with its transaction code.
         await SetValueAsync(client, legacy, id: "wnd[0]/tbar[0]/okcd", text: "/nFORM");
         await client.SendVirtualKeyAsync(legacy, new SapVirtualKeyModel { VirtualKey = 0 });
 
+        // Compare every locator on the same unchanged screen.
         foreach (var xpath in Locators)
         {
             // Act: find the same controls with each engine.
@@ -128,11 +131,14 @@ public class SimulatorXpathEnginesTests
 
         // Read the identifiers outside the measured time.
         var ids = new List<string>();
+
+        // Keep the result order, because the test compares it.
         foreach (var reference in references)
         {
             ids.Add(await client.GetAttributeAsync(session, reference, "id"));
         }
 
+        // The middle value ignores a single slow call.
         return ([.. ids], times.Order().ElementAt(Repetitions / 2));
     }
 
@@ -152,6 +158,7 @@ public class SimulatorXpathEnginesTests
         var answer = await response.Content.ReadFromJsonAsync<JsonObject>();
         var reference = (string)answer["value"].AsObject().Single().Value;
 
+        // The session identifier is the second segment of the element route.
         return await client.GetAttributeAsync(
             elementUrl.Split('/')[1],
             reference,
@@ -168,6 +175,7 @@ public class SimulatorXpathEnginesTests
             ["xpathEngine"] = engine
         };
 
+        // The simulator publishes one system, so its name selects the session.
         return client.NewSessionAsync(new JsonObject { [SapCapabilities.Options] = options });
     }
 
@@ -195,6 +203,8 @@ public class SimulatorXpathEnginesTests
             Value = id
         };
         var reference = await client.FindElementAsync(session, locator);
+
+        // Replace the text through the driver, as a client does.
         await client.SetValueAsync(session, reference, text);
     }
 }
