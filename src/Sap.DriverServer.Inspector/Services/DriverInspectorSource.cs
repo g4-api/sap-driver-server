@@ -107,6 +107,7 @@ namespace Sap.DriverServer.Inspector.Services
             {
                 CanFollowFocus = false,
                 CanInvokeMember = false,
+                CanSelectEngine = false,
                 CanVisualize = false,
                 HasDesktopOverlay = isLocalDriver,
                 HasScreenCanvas = true
@@ -190,9 +191,13 @@ namespace Sap.DriverServer.Inspector.Services
         }
 
         /// <inheritdoc />
-        public async Task<IList<HitResult>> FindByLocatorAsync(string sessionId, LocationStrategyModel locator)
+        public async Task<IList<HitResult>> FindByLocatorAsync(
+            string sessionId,
+            LocationStrategyModel locator,
+            string engine
+        )
         {
-            // Evaluate through the driver and resolve each match's identity and geometry, bounded for the overlay pool.
+            // Evaluate through the driver, which uses the engine of its session, and resolve each match's identity and geometry, bounded for the overlay pool.
             var references = await _client.FindElementsAsync(SessionId, locator).ConfigureAwait(false);
             var source = await GetSourceAsync().ConfigureAwait(false);
             var hits = new List<HitResult>();

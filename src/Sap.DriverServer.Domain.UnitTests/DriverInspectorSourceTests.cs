@@ -62,7 +62,11 @@ namespace Sap.DriverServer.Domain.UnitTests
 
             // Act: generate the button's locators and test a locator that matches every button.
             var locators = await source.GenerateLocatorsAsync($"{UserAreaId}/btnOK");
-            var matches = await source.FindByLocatorAsync("/app/con[0]/ses[0]", new LocationStrategyModel { Using = LocationStrategyModel.Xpath, Value = "//GuiButton" });
+            var matches = await source.FindByLocatorAsync(
+                "/app/con[0]/ses[0]",
+                new LocationStrategyModel { Using = LocationStrategyModel.Xpath, Value = "//GuiButton" },
+                XpathEngines.Legacy
+            );
 
             // Assert: the relative id and text candidates are unique; the tester resolves identity and geometry.
             var relativeId = locators.Single(i => i.Strategy == LocationStrategyModel.SapId);

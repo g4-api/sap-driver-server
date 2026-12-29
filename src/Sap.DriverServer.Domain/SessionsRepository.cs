@@ -51,6 +51,9 @@ namespace Sap.DriverServer.Domain
 
         // Records lifecycle events with identifiers only.
         private readonly ILogger<SessionsRepository> _logger = logger;
+
+        // Names the XPath engine of the sessions that send no engine of their own.
+        private readonly string _xpathEngine = settings.XpathEngine;
         #endregion
 
         #region *** Properties   ***
@@ -244,6 +247,7 @@ namespace Sap.DriverServer.Domain
             var capabilities = GetMatchCapabilities(newSessionModel);
             var options = ConvertToOptions(capabilities);
             SessionSelector.AssertOptions(options);
+            var xpathEngine = GetXpathEngine(options.XpathEngine, _xpathEngine);
 
             // Discover the open sessions and select exactly one; ambiguity and absence are thrown as classified errors.
             var connections = _host.Invoke(SapGuiNavigator.GetConnections);
@@ -264,7 +268,8 @@ namespace Sap.DriverServer.Domain
             {
                 Capabilities = sessionCapabilities,
                 SapSessionPath = selected.Id,
-                SessionId = $"{Guid.NewGuid()}"
+                SessionId = $"{Guid.NewGuid()}",
+                XpathEngine = xpathEngine
             };
             Sessions[session.SessionId] = session;
 
@@ -383,6 +388,32 @@ namespace Sap.DriverServer.Domain
                     data: null,
                     innerException: exception);
             }
+        }
+
+        // Chooses the XPath engine of a new session: its own option first, then the server default.
+        // An unknown name is rejected before the session exists, so a typing error never selects another engine.
+        private static string GetXpathEngine(string requestedEngine, string defaultEngine)
+        {
+            // Use the server default when the client did not choose.
+            if (string.IsNullOrWhiteSpace(requestedEngine))
+            {
+                return defaultEngine;
+            }
+
+            // Accept the name in any letter case.
+            var engine = XpathEngines.FindEngine(name: requestedEngine.Trim());
+            if (engine is null)
+            {
+                var message = XpathEngines.NewUnsupportedMessage(requestedEngine);
+                throw new SapDriverException(
+                    WebDriverErrorCodes.InvalidArgument,
+                    errorKind: null,
+                    StatusCodes.Status400BadRequest,
+                    message
+                );
+            }
+
+            return engine;
         }
 
         // Selects the capability set used for session creation, following the UIA server's merge rule.

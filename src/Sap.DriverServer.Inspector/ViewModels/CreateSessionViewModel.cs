@@ -105,6 +105,9 @@ namespace Sap.DriverServer.Inspector.ViewModels
         // Backs SystemName.
         private string _systemName = string.Empty;
 
+        // Backs XpathEngine.
+        private string _xpathEngine = string.Empty;
+
         /// <summary>
         /// Occurs when a session was created or attached and <see cref="Result"/> is set.
         /// </summary>
@@ -386,6 +389,20 @@ namespace Sap.DriverServer.Inspector.ViewModels
             get => _systemName;
             set => SetFormField(ref _systemName, value);
         }
+
+        /// <summary>
+        /// Gets or sets the <c>xpathEngine</c> option; empty uses the engine of the driver.
+        /// </summary>
+        public string XpathEngine
+        {
+            get => _xpathEngine;
+            set => SetFormField(ref _xpathEngine, value);
+        }
+
+        /// <summary>
+        /// Gets the names offered for <see cref="XpathEngine"/>.
+        /// </summary>
+        public IList<string> XpathEngineNames { get; } = [string.Empty, XpathEngines.Legacy, XpathEngines.Xpath3];
         #endregion
 
         #region *** Methods      ***
@@ -556,6 +573,7 @@ namespace Sap.DriverServer.Inspector.ViewModels
             AddText("connectionDescription", ConnectionDescription);
             AddText("systemName", SystemName);
             AddText("client", Client);
+            AddText("xpathEngine", XpathEngine);
 
             return options;
 
@@ -745,6 +763,7 @@ namespace Sap.DriverServer.Inspector.ViewModels
                 ConnectionDescription = ReadOption(options, "connectionDescription");
                 SystemName = ReadOption(options, "systemName");
                 Client = ReadOption(options, "client");
+                XpathEngine = ReadOption(options, "xpathEngine");
             }
             finally
             {

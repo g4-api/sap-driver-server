@@ -475,12 +475,17 @@
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="160" />
                                         <ColumnDefinition Width="16" />
+                                        <ColumnDefinition Width="160" />
+                                        <ColumnDefinition Width="16" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
                                     <views:FormField Grid.Column="0" Header="Strategy" Hint="The match method.">
                                         <ComboBox ItemsSource="{Binding LocatorStrategies}" SelectedItem="{Binding TestStrategy}" />
                                     </views:FormField>
-                                    <views:FormField Grid.Column="2" Header="Value" Hint="The locator to evaluate; Enter runs Find.">
+                                    <views:FormField Grid.Column="2" Header="Engine" Hint="The XPath engine.">
+                                        <ComboBox AutomationProperties.Name="XPath engine" IsEnabled="{Binding Features.CanSelectEngine}" ItemsSource="{Binding LocatorEngines}" SelectedItem="{Binding TestEngine}" ToolTip="A driver session uses the engine it was created with" ToolTipService.ShowOnDisabled="True" />
+                                    </views:FormField>
+                                    <views:FormField Grid.Column="4" Header="Value" Hint="The locator to evaluate; Enter runs Find.">
                                         <TextBox FontFamily="{StaticResource G4MonoFont}" FontSize="13" Text="{Binding TestValue, UpdateSourceTrigger=PropertyChanged}">
                                             <TextBox.InputBindings>
                                                 <KeyBinding Command="{Binding TestLocatorCommand}" Key="Enter" />

@@ -118,6 +118,9 @@
                                         <TextBox Text="{Binding Client, UpdateSourceTrigger=PropertyChanged}" />
                                     </views:FormField>
                                 </Grid>
+                                <views:FormField Header="XPath engine" Hint="Leave empty to use the engine of the driver.">
+                                    <ComboBox AutomationProperties.Name="XPath engine" ItemsSource="{Binding XpathEngineNames}" SelectedItem="{Binding XpathEngine}" />
+                                </views:FormField>
 
                                 <Border Margin="0,8,0,24" Style="{StaticResource G4Divider}" />
 

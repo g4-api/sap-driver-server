@@ -49,6 +49,12 @@
         /// Gets or sets the SAP system identifier (SID) to match, such as <c>DEV</c>; null or empty means "any system".
         /// </summary>
         public string SystemName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the engine that resolves the XPath locators of the session: one of the <see cref="XpathEngines"/>
+        /// names in any letter case. Null or empty means "the server default". It does not take part in the selection.
+        /// </summary>
+        public string XpathEngine { get; set; }
         #endregion
     }
 }

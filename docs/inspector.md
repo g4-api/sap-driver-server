@@ -134,6 +134,8 @@ owns a shortcut, the window title says so and the shortcut works only while the 
 2. **Locators** lists the relative SAP ID and XPath candidates by name, text, tooltip, and absolute ID. Each one is
    evaluated against the live session, and marked as unique or with its match count. Locators are generated when live
    inspection is paused or the selection comes from the tree, navigation, focus, or a canvas click.
+   The locator tester evaluates a locator with either [XPath engine](locators.md). A driver session uses the engine it
+   was created with.
 3. **Actions** offers the driver's interactions for the control family.
 4. **Window** sends a virtual key, maximizes the window, or reads the status bar.
 5. **Invoke member** calls any scripting method, or reads or writes any property, by name. Arguments are

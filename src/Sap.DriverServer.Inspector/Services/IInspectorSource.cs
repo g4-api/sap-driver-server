@@ -42,8 +42,16 @@ namespace Sap.DriverServer.Inspector.Services
         /// </summary>
         /// <param name="sessionId">The SAP session identifier.</param>
         /// <param name="locator">The locator, evaluated exactly as the driver evaluates it.</param>
+        /// <param name="engine">
+        /// The XPath engine: one of the <see cref="XpathEngines"/> names. A source without
+        /// <see cref="SourceFeatures.CanSelectEngine"/> ignores it.
+        /// </param>
         /// <returns>Up to <see cref="InspectorService.MaximumLocatorMatches"/> matches with their geometry.</returns>
-        Task<IList<HitResult>> FindByLocatorAsync(string sessionId, LocationStrategyModel locator);
+        Task<IList<HitResult>> FindByLocatorAsync(
+            string sessionId,
+            LocationStrategyModel locator,
+            string engine
+        );
 
         /// <summary>
         /// Generates driver locators for an object and verifies how many objects each one matches.

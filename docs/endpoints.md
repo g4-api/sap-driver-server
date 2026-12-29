@@ -105,7 +105,7 @@ These routes exist so that a UIA client gets a clear error. They return `unsuppo
 ## Create a session
 
 The new session body is a W3C capabilities object. The `sap:options` member selects the SAP GUI session. Every
-member you set must match (logical AND). With no members, the server attaches only when exactly one scriptable
+selection member you set must match (logical AND). With no members, the server attaches only when exactly one scriptable
 session is open (`Sap.DriverServer.Models\SapOptionsModel.cs:5-12`).
 
 | Member | Type | Default | What it matches |
@@ -116,8 +116,9 @@ session is open (`Sap.DriverServer.Models\SapOptionsModel.cs:5-12`).
 | `systemName` | string | none | The SAP system id, such as `DEV`. |
 | `client` | string | none | The SAP client, such as `100`. |
 | `connectionDescription` | string | none | The SAP Logon description, matched exactly and case-insensitively. |
+| `xpathEngine` | string | server default | Selects no session. It names the [XPath engine](locators.md) of the new session: `Legacy` or `Xpath3`. |
 
-Source for the members: `Sap.DriverServer.Models\SapOptionsModel.cs:14-48`. Index values must be zero or greater
+Source for the members: `Sap.DriverServer.Models\SapOptionsModel.cs:14-58`. Index values must be zero or greater
 and a session path must look like `/app/con[n]/ses[n]` (`Sap.DriverServer.Domain\SessionSelector.cs:50-57`). When
 more than one session matches, the call fails with `ambiguousSession` and lists the candidates
 (`SessionSelector.cs:117-124`).
