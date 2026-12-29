@@ -23,6 +23,9 @@ namespace Sap.DriverServer.Domain
         // Bounds how long each operation waits for a busy SAP session.
         private readonly int _busyWaitMilliseconds = settings.BusyWaitMilliseconds;
 
+        // Bounds how long the Xpath3 engine reads the SAP GUI tree, like every other COM operation.
+        private readonly int _comCallTimeoutMilliseconds = settings.ComCallTimeoutMilliseconds;
+
         // Runs every SAP call on the STA dispatcher thread.
         private readonly ISapScriptingHost _host = host;
 
@@ -123,9 +126,10 @@ namespace Sap.DriverServer.Domain
                 throw NewStaleElementException(session);
             }
 
-            // Evaluate the locator in the parent's subtree, or in the whole session.
+            // Start the search in the parent's subtree, or in the whole session, with the engine of the session.
             var busyWait = _busyWaitMilliseconds;
-            var matches = _host.Invoke(application =>
+            var timeout = _comCallTimeoutMilliseconds;
+            var search = _host.Invoke(application =>
             {
                 var sessionNode = SapGuiNavigator.GetSession(application, sessionModel, busyWait);
                 var context = parent is null ? sessionNode : application.FindById(parent.SapId);
@@ -134,8 +138,19 @@ namespace Sap.DriverServer.Domain
                     throw NewStaleElementException(session);
                 }
 
-                return ElementLocator.FindElements(application, context, locationStrategy);
+                return ElementLocator.NewSearch(new ElementSearchModel
+                {
+                    Application = application,
+                    Context = context,
+                    Engine = sessionModel.XpathEngine,
+                    IsElement = parent is not null,
+                    Locator = locationStrategy,
+                    TimeoutMilliseconds = timeout
+                });
             });
+
+            // Finish outside the scripting thread, so a slow locator does not block the other sessions.
+            var matches = search();
 
             // Issue one stable reference per SAP identifier.
             return matches

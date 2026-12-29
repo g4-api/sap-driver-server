@@ -137,4 +137,4 @@ The server attaches to SAP GUI in three steps. Each step has its own failure.
 
 **Fix:** Close the dialog, or raise the value in the `SapDriver` section.
 
-**Source:** `Sap.DriverServer.Models/SapDriverSettings.cs:14-30`, `Sap.DriverServer/appsettings.json:15-18`
+**Source:** `Sap.DriverServer.Models/SapDriverSettings.cs:14-36`, `Sap.DriverServer/appsettings.json:15-19`

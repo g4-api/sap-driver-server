@@ -164,6 +164,9 @@ namespace Sap.DriverServer.Inspector.ViewModels
         // Backs StatusText.
         private string _statusText = "Starting…";
 
+        // Backs TestEngine.
+        private string _testEngine = XpathEngines.Legacy;
+
         // Backs TestResult.
         private string _testResult = string.Empty;
 
@@ -396,6 +399,11 @@ namespace Sap.DriverServer.Inspector.ViewModels
         public ObservableCollection<LocatorCandidate> Locators { get; } = [];
 
         /// <summary>
+        /// Gets the XPath engines offered by the locator tester.
+        /// </summary>
+        public IList<string> LocatorEngines { get; } = [XpathEngines.Legacy, XpathEngines.Xpath3];
+
+        /// <summary>
         /// Gets the strategies offered by the locator tester.
         /// </summary>
         public IList<string> LocatorStrategies { get; } =
@@ -551,6 +559,15 @@ namespace Sap.DriverServer.Inspector.ViewModels
         {
             get => _testResult;
             private set => SetProperty(ref _testResult, value);
+        }
+
+        /// <summary>
+        /// Gets or sets the locator tester's XPath engine.
+        /// </summary>
+        public string TestEngine
+        {
+            get => _testEngine;
+            set => SetProperty(ref _testEngine, value);
         }
 
         /// <summary>
@@ -1307,9 +1324,13 @@ namespace Sap.DriverServer.Inspector.ViewModels
         // Evaluates the locator tester and highlights every match; pauses live mode so the highlights stay.
         private async Task TestLocatorAsync()
         {
+            // Drop the previous count first, so a rejected locator never shows the result of an earlier one.
+            TestResult = string.Empty;
+
             // Evaluate the locator through the source, then pause so hovering does not clear the highlights.
             var locator = new LocationStrategyModel { Using = TestStrategy, Value = TestValue };
-            var matches = await _source.FindByLocatorAsync(_snapshot.SessionId, locator).ConfigureAwait(true);
+            var search = _source.FindByLocatorAsync(_snapshot.SessionId, locator, TestEngine);
+            var matches = await search.ConfigureAwait(true);
             IsPaused = true;
 
             // Draw the matches on the desktop and the canvas, as the source supports.

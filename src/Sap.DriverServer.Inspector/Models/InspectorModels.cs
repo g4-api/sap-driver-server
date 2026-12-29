@@ -289,6 +289,12 @@ namespace Sap.DriverServer.Inspector.Models
         public bool CanInvokeMember { get; init; }
 
         /// <summary>
+        /// Gets a value indicating whether the locator tester can choose the XPath engine. A driver session always
+        /// uses the engine it was created with.
+        /// </summary>
+        public bool CanSelectEngine { get; init; }
+
+        /// <summary>
         /// Gets a value indicating whether the source can ask SAP GUI to draw its own frame around inner objects.
         /// </summary>
         public bool CanVisualize { get; init; }

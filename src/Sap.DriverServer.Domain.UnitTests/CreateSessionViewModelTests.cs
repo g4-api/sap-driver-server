@@ -31,12 +31,14 @@ namespace Sap.DriverServer.Domain.UnitTests
             model.SystemName = "DEV";
             model.Client = "100";
             model.ConnectionIndex = "1";
+            model.XpathEngine = "Xpath3";
             var json = JsonNode.Parse(model.CapabilitiesJson).AsObject();
 
             // Assert: the options are written, the index is a number, and the other capability survives.
             Assert.AreEqual("DEV", (string)json["sap:options"]["systemName"]);
             Assert.AreEqual("100", (string)json["sap:options"]["client"]);
             Assert.AreEqual(1, (int)json["sap:options"]["connectionIndex"]);
+            Assert.AreEqual("Xpath3", (string)json["sap:options"]["xpathEngine"]);
             Assert.IsTrue((bool)json["g4:trace"]);
         }
 

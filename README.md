@@ -195,7 +195,7 @@ disappeared, for example after a screen change, returns `stale element reference
 
 | Strategy | Example | Evaluation |
 | --- | --- | --- |
-| `xpath` | `//GuiButton[@tooltip='Save (Ctrl+S)']` | XPath 1.0 over the SAP object model document |
+| `xpath` | `//GuiButton[@tooltip='Save (Ctrl+S)']` | XPath over the SAP object model document; see [XPath engines](docs/locators.md) |
 | `id` | `wnd[0]/usr/txtRSYST-BNAME` | `findById`, absolute (`/app/…`) or relative to the session or parent |
 | `tag name` | `GuiTextField` | Every descendant of that SAP `Type` |
 | `css selector` | `#wnd[0]/tbar[0]/btn[3]`, `[name='RSYST-BNAME']` | Simple forms only: `#id`, `Type`, `[attr='v']`, `Type[attr='v']` |
@@ -203,7 +203,10 @@ disappeared, for example after a screen change, returns `stale element reference
 The object model document (`GET /session/{id}/source` or `/dom`) uses SAP types as element names and the attributes
 `id`, `type`, `name`, `text`, `tooltip`, `changeable`, and `subType` for shells. Password text is never read.
 
-XPath is resolved in one of three ways, and all of them return the same matches in document order.
+The driver has two XPath engines. `Legacy` is the default. `Xpath3` supports XPath 3.1 and relative steps such as `..`.
+[XPath engines](docs/locators.md) explains how to select one and how they differ.
+
+`Legacy` resolves XPath in one of three ways, and all of them return the same matches in document order.
 
 1. Simple paths are resolved directly on the live SAP tree, much like the UIA driver's XPath parser. This covers
    steps joined by `/` or `//`, a SAP type or `*` as the node test, and `[@attribute='value']` or `[n]`
@@ -274,8 +277,10 @@ that exposes the scripting object model should attach.
 | --- | ---: | --- |
 | `BusyWaitMilliseconds` | 10000 | How long a request waits while the SAP session is busy before `sessionBusy` |
 | `ComCallTimeoutMilliseconds` | 60000 | How long a request waits for its COM operation, including queue time, before `timeout` |
+| `XpathEngine` | `Legacy` | The [XPath engine](docs/locators.md) of sessions that do not select one: `Legacy` or `Xpath3` |
 
-The listening port comes from the `--port` argument and defaults to `5556`.
+The listening port comes from the `--port` argument and defaults to `5556`. The `--xpath-engine` argument replaces the
+`XpathEngine` setting.
 
 ### Environment settings
 
@@ -367,8 +372,9 @@ you can try them, and test them end to end, on a machine without SAP GUI. It can
 3. [Troubleshooting](docs/troubleshooting.md)
 4. [SAP GUI Inspector](docs/inspector.md)
 5. [SAP GUI simulator](docs/simulator.md)
-6. [SAP GUI Scripting API documentation](https://help.sap.com/docs/sap_gui_for_windows)
-7. [W3C WebDriver specification](https://www.w3.org/TR/webdriver/)
+6. [XPath engines](docs/locators.md)
+7. [SAP GUI Scripting API documentation](https://help.sap.com/docs/sap_gui_for_windows)
+8. [W3C WebDriver specification](https://www.w3.org/TR/webdriver/)
 
 ## Contributing and builds
 

@@ -109,18 +109,47 @@ namespace Sap.DriverServer.Inspector.Services
         /// <returns>Up to 50 matches with their geometry, in document order.</returns>
         public IList<HitResult> FindByLocator(string sessionId, LocationStrategyModel locator)
         {
+            // Use the engine that a driver without settings uses.
+            return FindByLocator(sessionId, locator, engine: XpathEngines.Legacy);
+        }
+
+        /// <summary>
+        /// Finds the objects a driver locator matches in a session with one of the XPath engines.
+        /// </summary>
+        /// <param name="sessionId">The session identifier.</param>
+        /// <param name="locator">The locator, evaluated exactly as the driver evaluates it.</param>
+        /// <param name="engine">The XPath engine: one of the <see cref="XpathEngines"/> names.</param>
+        /// <returns>Up to 50 matches with their geometry, in document order.</returns>
+        public IList<HitResult> FindByLocator(
+            string sessionId,
+            LocationStrategyModel locator,
+            string engine
+        )
+        {
+            // Start the search within the session, like a WebDriver find elements call.
+            var search = _host.Invoke(application =>
+            {
+                // A session that closed has no matches.
+                var session = application.FindById(sessionId);
+
+                return session is null
+                    ? () => []
+                    : ElementLocator.NewSearch(new ElementSearchModel
+                    {
+                        Application = application,
+                        Context = session,
+                        Engine = engine,
+                        Locator = locator
+                    });
+            });
+
+            // Finish outside the scripting thread, so a slow locator does not block live inspection.
+            var matches = search();
+
             return _host.Invoke(application =>
             {
-                // Evaluate within the session, like a WebDriver find elements call.
-                var session = application.FindById(sessionId);
-                if (session is null)
-                {
-                    return new List<HitResult>();
-                }
-
                 // Resolve each match for its geometry and summary, bounded for the overlay pool.
-                return ElementLocator
-                    .FindElements(application, session, locator)
+                return matches
                     .Take(MaximumLocatorMatches)
                     .Select(i => application.FindById(i.SapId))
                     .Where(i => i is not null)
